@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import express from "express";
 import cors from "cors";
+import ws from "ws";
 import { createClient } from "@supabase/supabase-js";
 
 const app = express();
@@ -20,9 +21,14 @@ const ADMIN_SECRET = process.env.ADMIN_SECRET || crypto.randomBytes(32).toString
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.error("Supabase environment o'zgaruvchilari topilmadi!");
+  process.exit(1);
 }
 
-const supabase = createClient(SUPABASE_URL || "", SUPABASE_KEY || "");
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  realtime: {
+    transport: ws,
+  },
+});
 
 function hashPassword(password) {
   return crypto.createHash("sha256").update(String(password || "")).digest("hex");
