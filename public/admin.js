@@ -460,6 +460,14 @@ function admRenderPass() {
   box.innerHTML = `<div class="adm-empty">Parol so'rovlari bo'limi hozircha faol emas</div>`;
 }
 
+function admSetPass() {
+  admToast("Parol tiklash backendda hali ulanmagan");
+}
+
+function admDelReset() {
+  admToast("So'rov o'chirish backendda hali ulanmagan");
+}
+
 /* ---------- Boshlash ---------- */
 (async function init() {
   if (!adminToken) {
