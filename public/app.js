@@ -93,6 +93,36 @@ async function submitEntryLogin(e) {
   if (!rawLogin || !passVal) return;
 
   try {
+    // 1. Avval admin login/parol ekanligini tekshiramiz
+    const adminRes = await fetch(`${API_BASE}/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ login: rawLogin, password: passVal })
+    });
+
+    if (adminRes.ok) {
+      const adminData = await adminRes.json();
+      if (adminData.token) {
+        adminToken = adminData.token;
+        document.getElementById("entryLoginPass").value = "";
+        const gate = document.getElementById("entryGate");
+        if (gate) gate.classList.add("hidden");
+        const adminModal = document.getElementById("adminModal");
+        if (adminModal) {
+          adminModal.classList.add("open");
+          const loginStep = document.getElementById("adminLoginStep");
+          const areaStep = document.getElementById("adminAreaStep");
+          if (loginStep) loginStep.classList.add("hidden");
+          if (areaStep) areaStep.classList.remove("hidden");
+          await loadAdminDashboard();
+        } else {
+          window.location.href = "/admin.html";
+        }
+        return;
+      }
+    }
+
+    // 2. Admin bo'lmasa, oddiy mijoz sifatida kiramiz
     const res = await fetch(`${API_BASE}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
