@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: gelontrip
+    runtime: node
+    plan: starter          # Disk faqat pullik rejada ishlaydi
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ADMIN_LOGIN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: gelontrip-data
+      mountPath: /var/data
+      sizeGB: 1
