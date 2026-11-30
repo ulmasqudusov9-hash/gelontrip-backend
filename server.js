@@ -68,6 +68,10 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+app.get("/", (req, res) => {
+  res.json({ ok: true, service: "gelontrip-backend", status: "running" });
+});
+
 app.get("/api/health", (req, res) => {
   res.json({ ok: true });
 });
