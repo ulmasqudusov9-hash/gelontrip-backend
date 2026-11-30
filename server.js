@@ -75,6 +75,21 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+async function fetchAccountsSafe() {
+  const withDate = await supabase
+    .from("accounts")
+    .select("id, full_name, login, blocked, paid, created_at")
+    .order("created_at", { ascending: false });
+
+  if (!withDate.error) {
+    return withDate;
+  }
+
+  return await supabase
+    .from("accounts")
+    .select("id, full_name, login, blocked, paid");
+}
+
 app.get("/", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));
 });
@@ -279,7 +294,7 @@ app.post("/api/admin/login", (req, res) => {
 app.get("/api/admin/dashboard", requireAdmin, async (req, res) => {
   try {
     const [usersRes, listingsRes, paymentsRes, ledgerRes, cardRes] = await Promise.all([
-      supabase.from("accounts").select("id, full_name, login, blocked, paid, created_at").order("created_at", { ascending: false }),
+      fetchAccountsSafe(),
       supabase.from("listings").select("*").order("created_at", { ascending: false }),
       supabase.from("payments").select("*").order("created_at", { ascending: false }),
       supabase.from("ledger").select("*").order("created_at", { ascending: false }),
